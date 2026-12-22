@@ -1,0 +1,654 @@
+{
+  "project": {
+    "title": "Voyage Analytics: Integrating MLOps in Travel",
+    "module": "Module 9: Productionization of ML Systems",
+    "project_id": 95,
+    "author": "Mitesh Chavan",
+    "date": "December 2026",
+    "github": "https://github.com/miteshchvm/voyage-analytics-mlops",
+    "video_placeholder": "link to be added",
+    "model_version": "1.0.0"
+  },
+  "trained_at": "2026-12-21T12:49:25Z",
+  "finished_at": "2026-12-21T12:52:42Z",
+  "duration_seconds": 196.6,
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "pandas": "3.1.2",
+      "numpy": "2.5.5",
+      "scikit-learn": "1.10.0",
+      "scipy": "1.18.1",
+      "joblib": "1.6.0",
+      "matplotlib": "3.11.2",
+      "seaborn": "0.13.2",
+      "mlflow": "3.19.0",
+      "flask": "3.1.3",
+      "streamlit": "1.68.0",
+      "python-docx": "1.2.0",
+      "python-pptx": "1.0.2",
+      "pypdf": "7.4.2",
+      "playwright": "1.66.1"
+    }
+  },
+  "data": {
+    "files": {
+      "users.csv": {
+        "rows_bytes": 51723,
+        "sha256": "D551FA03528B1C79E090AB6C3C4FA17EEED8D7E78DCFDF1A0CF65ECB51A68A56"
+      },
+      "flights.csv": {
+        "rows_bytes": 24570411,
+        "sha256": "D223EF92841D871B26A6A148AAF755075A9BAFC0856EFE4F2051604768ECF64B"
+      },
+      "hotels.csv": {
+        "rows_bytes": 2505538,
+        "sha256": "18B21C8E9CA406C6332B15446B2E6F1C10928DF142FC70B3F3FD72ABD35337D0"
+      }
+    },
+    "rows": {
+      "users": 1340,
+      "flights": 271888,
+      "hotels": 40552
+    },
+    "date_ranges": {
+      "flights": [
+        "2019-09-26",
+        "2023-07-24"
+      ],
+      "hotels": [
+        "2019-09-26",
+        "2023-07-13"
+      ]
+    },
+    "price_cells": 490,
+    "price_cells_with_variation": 0,
+    "currency_note": "The dataset does not state a currency. Brazilian city names and price magnitudes suggest Brazilian real (BRL); treat amounts as BRL (assumed)."
+  },
+  "flight_price": {
+    "model_key": "ridge_full",
+    "model_type": "Ridge regression on log(price) with one-hot route/city/cabin/agency and scaled log distance/time; exact price-table lookup for known cells",
+    "features": [
+      "route",
+      "from_city",
+      "to_city",
+      "flight_type",
+      "agency",
+      "log_distance",
+      "log_time"
+    ],
+    "target": "log_price",
+    "alpha": 1.0,
+    "n_cells": 490,
+    "n_routes": 70,
+    "coverage": {
+      "cells": 490,
+      "routes": 70,
+      "cities": 9,
+      "flight_types": [
+        "economic",
+        "firstClass",
+        "premium"
+      ],
+      "agencies": [
+        "CloudFy",
+        "FlyingDrops",
+        "Rainbow"
+      ],
+      "price_min": 301.51,
+      "price_max": 1754.17,
+      "price_mean": 937.52
+    },
+    "metrics": {
+      "cold_cell": {
+        "R2": 0.9846215767196939,
+        "RMSE": 45.179905310451566,
+        "MAE": 36.59765065640038,
+        "MAPE_pct": 4.314520030883179,
+        "MedianAE": 30.815732449857762
+      },
+      "cold_route": {
+        "R2": 0.8830285088390322,
+        "RMSE": 124.60326557452481,
+        "MAE": 97.95086619311584,
+        "MAPE_pct": 11.793945403792296,
+        "MedianAE": 75.8585062993659
+      },
+      "cold_cell_folds": {
+        "R2_mean": 0.9840999780880629,
+        "R2_sd": 0.0036415114584901773,
+        "RMSE_mean": 45.158205269519804,
+        "RMSE_sd": 1.5653836180324352,
+        "MAE_mean": 36.59765065640038,
+        "MAE_sd": 1.88753972811468
+      },
+      "cold_route_folds": {
+        "R2_mean": 0.868987597566283,
+        "R2_sd": 0.045698754343781185,
+        "RMSE_mean": 123.48466295325196,
+        "RMSE_sd": 18.62497675023124,
+        "MAE_mean": 97.95086619311584,
+        "MAE_sd": 14.745645216792239
+      },
+      "residual_q05": -0.239526,
+      "residual_q95": 0.256369
+    },
+    "warm_table_check": {
+      "cells_checked": 490,
+      "max_abs_error": 0.0,
+      "mean_abs_error": 0.0,
+      "exact_match_pct": 100.0
+    },
+    "cold_route_model_comparison": [
+      {
+        "protocol": "cold_route",
+        "model": "global_mean",
+        "R2_mean": -0.1385,
+        "R2_sd": 0.1826,
+        "RMSE_mean": 370.943,
+        "RMSE_sd": 30.7982,
+        "MAE_mean": 309.7539,
+        "MAE_sd": 22.7867,
+        "MAPE_mean": 40.6837,
+        "label": "Baseline: global mean"
+      },
+      {
+        "protocol": "cold_route",
+        "model": "route_mean",
+        "R2_mean": -0.1385,
+        "R2_sd": 0.1826,
+        "RMSE_mean": 370.943,
+        "RMSE_sd": 30.7982,
+        "MAE_mean": 309.7539,
+        "MAE_sd": 22.7867,
+        "MAPE_mean": 40.6837,
+        "label": "Baseline: route mean"
+      },
+      {
+        "protocol": "cold_route",
+        "model": "ridge_distance",
+        "R2_mean": 0.7781,
+        "R2_sd": 0.0818,
+        "RMSE_mean": 161.0607,
+        "RMSE_sd": 32.6974,
+        "MAE_mean": 121.0634,
+        "MAE_sd": 25.567,
+        "MAPE_mean": 14.1985,
+        "label": "Ridge: distance/time + cabin/agency"
+      },
+      {
+        "protocol": "cold_route",
+        "model": "ridge_city",
+        "R2_mean": 0.8574,
+        "R2_sd": 0.0247,
+        "RMSE_mean": 130.9658,
+        "RMSE_sd": 8.459,
+        "MAE_mean": 104.8694,
+        "MAE_sd": 5.9284,
+        "MAPE_mean": 12.4498,
+        "label": "Ridge: + origin/destination cities"
+      },
+      {
+        "protocol": "cold_route",
+        "model": "ridge_full",
+        "R2_mean": 0.869,
+        "R2_sd": 0.0457,
+        "RMSE_mean": 123.4847,
+        "RMSE_sd": 18.625,
+        "MAE_mean": 97.9509,
+        "MAE_sd": 14.7456,
+        "MAPE_mean": 11.7939,
+        "label": "Ridge: + route (selected fallback)"
+      },
+      {
+        "protocol": "cold_route",
+        "model": "hgb_full",
+        "R2_mean": 0.8483,
+        "R2_sd": 0.0766,
+        "RMSE_mean": 130.5799,
+        "RMSE_sd": 29.253,
+        "MAE_mean": 102.9072,
+        "MAE_sd": 22.9978,
+        "MAPE_mean": 12.0448,
+        "label": "HistGradientBoosting: all features"
+      },
+      {
+        "protocol": "cold_route",
+        "model": "rf_full",
+        "R2_mean": 0.7725,
+        "R2_sd": 0.09,
+        "RMSE_mean": 162.5246,
+        "RMSE_sd": 33.5774,
+        "MAE_mean": 122.1598,
+        "MAE_sd": 25.6092,
+        "MAPE_mean": 14.2547,
+        "label": "Random Forest: all features"
+      },
+      {
+        "protocol": "cold_route",
+        "model": "gbr_full",
+        "R2_mean": 0.7898,
+        "R2_sd": 0.0767,
+        "RMSE_mean": 156.2245,
+        "RMSE_sd": 26.9442,
+        "MAE_mean": 114.5486,
+        "MAE_sd": 27.3731,
+        "MAPE_mean": 13.7355,
+        "label": "Gradient Boosting: all features"
+      }
+    ],
+    "cold_cell_model_comparison": [
+      {
+        "protocol": "cold_cell",
+        "model": "global_mean",
+        "R2_mean": -0.0077,
+        "R2_sd": 0.0104,
+        "RMSE_mean": 363.9246,
+        "RMSE_sd": 29.52,
+        "MAE_mean": 304.9664,
+        "MAE_sd": 26.8458,
+        "MAPE_mean": 39.995,
+        "label": "Baseline: global mean"
+      },
+      {
+        "protocol": "cold_cell",
+        "model": "route_mean",
+        "R2_mean": 0.4433,
+        "R2_sd": 0.07,
+        "RMSE_mean": 269.053,
+        "RMSE_sd": 9.6744,
+        "MAE_mean": 225.1827,
+        "MAE_sd": 9.7091,
+        "MAPE_mean": 26.846,
+        "label": "Baseline: route mean"
+      },
+      {
+        "protocol": "cold_cell",
+        "model": "ridge_distance",
+        "R2_mean": 0.7947,
+        "R2_sd": 0.0311,
+        "RMSE_mean": 163.1948,
+        "RMSE_sd": 6.9724,
+        "MAE_mean": 120.8778,
+        "MAE_sd": 7.7421,
+        "MAPE_mean": 14.1896,
+        "label": "Ridge: distance/time + cabin/agency"
+      },
+      {
+        "protocol": "cold_cell",
+        "model": "ridge_city",
+        "R2_mean": 0.925,
+        "R2_sd": 0.0105,
+        "RMSE_mean": 98.7617,
+        "RMSE_sd": 5.2553,
+        "MAE_mean": 79.1821,
+        "MAE_sd": 4.2512,
+        "MAPE_mean": 9.3458,
+        "label": "Ridge: + origin/destination cities"
+      },
+      {
+        "protocol": "cold_cell",
+        "model": "ridge_full",
+        "R2_mean": 0.9841,
+        "R2_sd": 0.0036,
+        "RMSE_mean": 45.1582,
+        "RMSE_sd": 1.5654,
+        "MAE_mean": 36.5977,
+        "MAE_sd": 1.8875,
+        "MAPE_mean": 4.3145,
+        "label": "Ridge: + route (selected fallback)"
+      },
+      {
+        "protocol": "cold_cell",
+        "model": "hgb_full",
+        "R2_mean": 0.9795,
+        "R2_sd": 0.0037,
+        "RMSE_mean": 51.4284,
+        "RMSE_sd": 2.9192,
+        "MAE_mean": 40.5033,
+        "MAE_sd": 2.766,
+        "MAPE_mean": 4.7698,
+        "label": "HistGradientBoosting: all features"
+      },
+      {
+        "protocol": "cold_cell",
+        "model": "rf_full",
+        "R2_mean": 0.9548,
+        "R2_sd": 0.0109,
+        "RMSE_mean": 76.1693,
+        "RMSE_sd": 5.3726,
+        "MAE_mean": 58.4301,
+        "MAE_sd": 4.1622,
+        "MAPE_mean": 7.1896,
+        "label": "Random Forest: all features"
+      },
+      {
+        "protocol": "cold_cell",
+        "model": "gbr_full",
+        "R2_mean": 0.9775,
+        "R2_sd": 0.0033,
+        "RMSE_mean": 54.0832,
+        "RMSE_sd": 1.9545,
+        "MAE_mean": 43.6845,
+        "MAE_sd": 1.6496,
+        "MAPE_mean": 5.1922,
+        "label": "Gradient Boosting: all features"
+      }
+    ],
+    "selected_model_version": "1.0.0"
+  },
+  "gender_classification": {
+    "model_key": "full",
+    "model_type": "TF-IDF character n-grams on first name + one-hot company + scaled age → logistic regression (C=4, class_weight=balanced)",
+    "classes": [
+      "female",
+      "male",
+      "none"
+    ],
+    "n_users": 1340,
+    "metrics": {
+      "holdout": {
+        "model": "full",
+        "label": "First name + company + age (selected)",
+        "accuracy": 0.5597,
+        "macro_f1": 0.5485,
+        "weighted_f1": 0.55,
+        "log_loss": 0.895
+      },
+      "cv": {
+        "accuracy_mean": 0.5351,
+        "accuracy_sd": 0.0308,
+        "macro_f1_mean": 0.5239,
+        "macro_f1_sd": 0.0312
+      },
+      "binary": {
+        "n_users": 900,
+        "n_test": 180,
+        "accuracy": 0.8667,
+        "macro_f1": 0.8667,
+        "cv_accuracy_mean": 0.8889,
+        "cv_accuracy_sd": 0.0258,
+        "majority_baseline": 0.5
+      },
+      "majority_baseline": 0.3358,
+      "n_train": 1072,
+      "n_test": 268
+    },
+    "caveat": "Name-based gender inference is a statistical proxy for the recorded label, not a statement about gender identity. 'none' means undisclosed/not stated. Do not use this output for consequential decisions about people.",
+    "model_version": "1.0.0"
+  },
+  "hotel_recommendation": {
+    "model_key": "hybrid",
+    "model_type": "weighted blend of user-history prior, popularity prior and company prior with company-eligibility mask",
+    "hotels": [
+      "Hotel A",
+      "Hotel AF",
+      "Hotel AU",
+      "Hotel BD",
+      "Hotel BP",
+      "Hotel BW",
+      "Hotel CB",
+      "Hotel K",
+      "Hotel Z"
+    ],
+    "weights": {
+      "history": 0.5,
+      "popularity": 0.3,
+      "company": 0.2,
+      "month": 0.0,
+      "use_company_mask": true
+    },
+    "alpha_user": 3.0,
+    "metrics": {
+      "selected_weights": {
+        "history": 0.5,
+        "popularity": 0.3,
+        "company": 0.2,
+        "month": 0.0,
+        "use_company_mask": true
+      },
+      "test": {
+        "Hit@1": 0.126,
+        "Hit@3": 0.3985,
+        "MRR@3": 0.238,
+        "NDCG@3": 0.2789,
+        "Coverage@3": 1.0
+      },
+      "popularity_test": {
+        "Hit@1": 0.126,
+        "Hit@3": 0.3519,
+        "MRR@3": 0.2211,
+        "NDCG@3": 0.2545,
+        "Coverage@3": 0.3333
+      },
+      "validation_best": {
+        "wh": 0.5,
+        "wp": 0.3,
+        "wc": 0.2,
+        "wm": 0.0,
+        "use_company_mask": true,
+        "Hit@1": 0.1172,
+        "Hit@3": 0.3688,
+        "MRR@3": 0.2215,
+        "NDCG@3": 0.2591,
+        "Coverage@3": 1.0
+      },
+      "permutation": {
+        "Hit@1": {
+          "observed": 0.126,
+          "null_mean": 0.1226,
+          "null_sd": 0.0077,
+          "p_value": 0.37
+        },
+        "Hit@3": {
+          "observed": 0.3985,
+          "null_mean": 0.3756,
+          "null_sd": 0.0119,
+          "p_value": 0.03
+        },
+        "MRR@3": {
+          "observed": 0.238,
+          "null_mean": 0.2281,
+          "null_sd": 0.0085,
+          "p_value": 0.09
+        },
+        "NDCG@3": {
+          "observed": 0.2789,
+          "null_mean": 0.2657,
+          "null_sd": 0.0092,
+          "p_value": 0.05
+        }
+      },
+      "mcnemar": {
+        "hybrid_only_hits": 287,
+        "popularity_only_hits": 226,
+        "p_value": 0.008
+      },
+      "split_sizes": {
+        "train_all": 39242,
+        "train_val": 37954,
+        "valid_users": 1288,
+        "test_users": 1310,
+        "users_with_history": 1288
+      }
+    },
+    "caveat": "Hotel choices in this dataset are close to uniform and user histories are short; recommendations are a popularity + history + company-eligibility prior, not a strong personalisation claim.",
+    "model_version": "1.0.0"
+  },
+  "monitoring": {
+    "drift_report": [
+      {
+        "table": "flights",
+        "feature": "distance",
+        "psi": 0.001,
+        "verdict": "stable"
+      },
+      {
+        "table": "flights",
+        "feature": "time",
+        "psi": 0.001,
+        "verdict": "stable"
+      },
+      {
+        "table": "flights",
+        "feature": "price",
+        "psi": 0.0005,
+        "verdict": "stable"
+      },
+      {
+        "table": "flights",
+        "feature": "flightType",
+        "psi": 0.0002,
+        "verdict": "stable"
+      },
+      {
+        "table": "flights",
+        "feature": "agency",
+        "psi": 0.0002,
+        "verdict": "stable"
+      },
+      {
+        "table": "hotels",
+        "feature": "days",
+        "psi": 0.0014,
+        "verdict": "stable"
+      },
+      {
+        "table": "hotels",
+        "feature": "price",
+        "psi": 0.0025,
+        "verdict": "stable"
+      },
+      {
+        "table": "hotels",
+        "feature": "hotel",
+        "psi": 0.0026,
+        "verdict": "stable"
+      },
+      {
+        "table": "flights",
+        "feature": "month",
+        "psi": 0.2399,
+        "verdict": "moderate shift"
+      }
+    ],
+    "drift_split_date": "2022-01-01",
+    "prediction_log_file": "logs/predictions.jsonl"
+  },
+  "mlflow": {
+    "enabled": true,
+    "tracking_uri": "http://127.0.0.1:5000",
+    "experiment": "voyage-analytics-mlops",
+    "experiment_id": "1",
+    "runs": [
+      {
+        "name": "flight-price-hgb_full",
+        "run_id": "935b838db3b94652bd592aaf20450537",
+        "experiment_id": "1",
+        "artifact_uri": "mlflow-artifacts:/1/935b838db3b94652bd592aaf20450537/artifacts",
+        "tracking_uri": "http://127.0.0.1:5000",
+        "logged_at": "2026-12-21T12:50:32Z",
+        "model": null,
+        "registered": null
+      },
+      {
+        "name": "flight-price-rf_full",
+        "run_id": "bf3715f612a04fef89eecee41b3628ea",
+        "experiment_id": "1",
+        "artifact_uri": "mlflow-artifacts:/1/bf3715f612a04fef89eecee41b3628ea/artifacts",
+        "tracking_uri": "http://127.0.0.1:5000",
+        "logged_at": "2026-12-21T12:50:32Z",
+        "model": null,
+        "registered": null
+      },
+      {
+        "name": "flight-price-gbr_full",
+        "run_id": "76fc4b3ec22641f0816beaf49c4f489b",
+        "experiment_id": "1",
+        "artifact_uri": "mlflow-artifacts:/1/76fc4b3ec22641f0816beaf49c4f489b/artifacts",
+        "tracking_uri": "http://127.0.0.1:5000",
+        "logged_at": "2026-12-21T12:50:32Z",
+        "model": null,
+        "registered": null
+      },
+      {
+        "name": "flight-price-ridge",
+        "run_id": "c68504587be74d3eb480ac60b6ab78cf",
+        "experiment_id": "1",
+        "artifact_uri": "mlflow-artifacts:/1/c68504587be74d3eb480ac60b6ab78cf/artifacts",
+        "tracking_uri": "http://127.0.0.1:5000",
+        "logged_at": "2026-12-21T12:52:39Z",
+        "model": {
+          "logged": true,
+          "artifact": "model",
+          "registered_as": "voyage-flight-price-fallback"
+        },
+        "registered": {
+          "name": "voyage-flight-price-fallback",
+          "version": "1",
+          "status": "READY",
+          "run_id": "c68504587be74d3eb480ac60b6ab78cf",
+          "source": "models:/m-8615e2266ca1473da7a5fcd3e817a011"
+        }
+      },
+      {
+        "name": "gender-classifier",
+        "run_id": "572d5e2bf45e421dae6a19abc046b8c4",
+        "experiment_id": "1",
+        "artifact_uri": "mlflow-artifacts:/1/572d5e2bf45e421dae6a19abc046b8c4/artifacts",
+        "tracking_uri": "http://127.0.0.1:5000",
+        "logged_at": "2026-12-21T12:52:42Z",
+        "model": {
+          "logged": true,
+          "artifact": "model",
+          "registered_as": "voyage-gender-classifier"
+        },
+        "registered": {
+          "name": "voyage-gender-classifier",
+          "version": "1",
+          "status": "READY",
+          "run_id": "572d5e2bf45e421dae6a19abc046b8c4",
+          "source": "models:/m-750c226834664ff8ac723703a1ada118"
+        }
+      },
+      {
+        "name": "hotel-recommender",
+        "run_id": "dc5fb5595233460193e88893d28a8975",
+        "experiment_id": "1",
+        "artifact_uri": "mlflow-artifacts:/1/dc5fb5595233460193e88893d28a8975/artifacts",
+        "tracking_uri": "http://127.0.0.1:5000",
+        "logged_at": "2026-12-21T12:52:42Z",
+        "model": null,
+        "registered": null
+      }
+    ],
+    "registered_models": [
+      {
+        "name": "voyage-flight-price-fallback",
+        "version": "1",
+        "status": "READY",
+        "run_id": "c68504587be74d3eb480ac60b6ab78cf",
+        "created": "2026-12-21T12:52:39Z"
+      },
+      {
+        "name": "voyage-gender-classifier",
+        "version": "1",
+        "status": "READY",
+        "run_id": "572d5e2bf45e421dae6a19abc046b8c4",
+        "created": "2026-12-21T12:52:42Z"
+      }
+    ],
+    "ui_url": "http://127.0.0.1:5000/#/experiments/1"
+  },
+  "artifacts": {
+    "flight_price_model": "models/flight_price_model.joblib",
+    "flight_price_table": "models/flight_price_table.csv",
+    "flight_route_table": "models/flight_route_table.csv",
+    "gender_model": "models/gender_model.joblib",
+    "hotel_recommender": "models/hotel_recommender.joblib",
+    "prediction_examples": "models/prediction_examples.json",
+    "data_audit": "models/data_audit.json"
+  },
+  "reproduce": "python scripts/train_all.py"
+}

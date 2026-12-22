@@ -1,0 +1,899 @@
+{
+  "captured_at": "2026-12-22T15:58:06Z",
+  "api_url": "http://127.0.0.1:8000",
+  "calls_per_endpoint": 40,
+  "served_by": "Waitress (live HTTP server, localhost)",
+  "latency": {
+    "GET /health": {
+      "calls": 40,
+      "mean_ms": 15.89,
+      "p50_ms": 18.46,
+      "p95_ms": 27.51,
+      "max_ms": 28.31
+    },
+    "GET /api/v1/metadata": {
+      "calls": 40,
+      "mean_ms": 14.55,
+      "p50_ms": 16.44,
+      "p95_ms": 23.98,
+      "max_ms": 25.96
+    },
+    "POST /api/v1/predict/flight-price (known)": {
+      "calls": 40,
+      "mean_ms": 15.97,
+      "p50_ms": 15.3,
+      "p95_ms": 30.46,
+      "max_ms": 31.74
+    },
+    "POST /api/v1/predict/flight-price (unseen cell)": {
+      "calls": 40,
+      "mean_ms": 20.94,
+      "p50_ms": 19.85,
+      "p95_ms": 34.66,
+      "max_ms": 42.71
+    },
+    "POST /api/v1/predict/flight-price (unseen route)": {
+      "calls": 40,
+      "mean_ms": 21.58,
+      "p50_ms": 25.64,
+      "p95_ms": 36.37,
+      "max_ms": 39.28
+    },
+    "POST /api/v1/predict/flight-price/batch": {
+      "calls": 40,
+      "mean_ms": 27.03,
+      "p50_ms": 30.98,
+      "p95_ms": 40.65,
+      "max_ms": 64.83
+    },
+    "POST /api/v1/predict/gender": {
+      "calls": 40,
+      "mean_ms": 21.1,
+      "p50_ms": 25.64,
+      "p95_ms": 35.01,
+      "max_ms": 36.85
+    },
+    "POST /api/v1/recommend/hotels": {
+      "calls": 40,
+      "mean_ms": 19.71,
+      "p50_ms": 22.04,
+      "p95_ms": 34.71,
+      "max_ms": 40.61
+    }
+  },
+  "samples": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "request": null,
+      "status": 200,
+      "response": {
+        "status": "ok",
+        "service": "voyage-analytics-api",
+        "version": "1.0.0",
+        "artifacts": {
+          "flight_price": true,
+          "gender": true,
+          "recommender": true
+        },
+        "missing_artifacts": [],
+        "load_errors": {},
+        "uptime_seconds": 130.7,
+        "meta": {
+          "request_id": "12b972411f07",
+          "service": "voyage-analytics-api",
+          "service_version": "1.0.0",
+          "api_version": "v1",
+          "timestamp": "2026-12-22T15:57:59Z",
+          "latency_ms": 0.06
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/metadata",
+      "request": null,
+      "status": 200,
+      "response": {
+        "service": "voyage-analytics-api",
+        "version": "1.0.0",
+        "project": "Voyage Analytics: Integrating MLOps in Travel",
+        "author": "Mitesh Chavan",
+        "trained_at": "2026-12-21T12:49:25Z",
+        "models": {
+          "flight_price": {
+            "model_key": "ridge_full",
+            "model_version": "1.0.0",
+            "type": "Ridge regression on log(price) with one-hot route/city/cabin/agency and scaled log distance/time; exact price-table lookup for known cells",
+            "features": [
+              "route",
+              "from_city",
+              "to_city",
+              "flight_type",
+              "agency",
+              "log_distance",
+              "log_time"
+            ],
+            "target": "log_price",
+            "coverage": {
+              "cells": 490,
+              "routes": 70,
+              "cities": 9,
+              "flight_types": [
+                "economic",
+                "firstClass",
+                "premium"
+              ],
+              "agencies": [
+                "CloudFy",
+                "FlyingDrops",
+                "Rainbow"
+              ],
+              "price_min": 301.51,
+              "price_max": 1754.17,
+              "price_mean": 937.52
+            },
+            "warm_cell_reconstruction": {
+              "cells_checked": 490,
+              "max_abs_error": 0.0,
+              "mean_abs_error": 0.0,
+              "exact_match_pct": 100.0
+            },
+            "cold_cell_metrics": {
+              "R2": 0.9846215767196939,
+              "RMSE": 45.179905310451566,
+              "MAE": 36.59765065640038,
+              "MAPE_pct": 4.314520030883179,
+              "MedianAE": 30.815732449857762
+            },
+            "cold_route_metrics": {
+              "R2": 0.8830285088390322,
+              "RMSE": 124.60326557452481,
+              "MAE": 97.95086619311584,
+              "MAPE_pct": 11.793945403792296,
+              "MedianAE": 75.8585062993659
+            },
+            "cold_route_cv": {
+              "R2_mean": 0.868987597566283,
+              "R2_sd": 0.045698754343781185,
+              "RMSE_mean": 123.48466295325196,
+              "RMSE_sd": 18.62497675023124,
+              "MAE_mean": 97.95086619311584,
+              "MAE_sd": 14.745645216792239
+            },
+            "cold_cell_cv": {
+              "R2_mean": 0.9840999780880629,
+              "R2_sd": 0.0036415114584901773,
+              "RMSE_mean": 45.158205269519804,
+              "RMSE_sd": 1.5653836180324352,
+              "MAE_mean": 36.59765065640038,
+              "MAE_sd": 1.88753972811468
+            },
+            "residual_interval_90pct_log": [
+              -0.2395259843817137,
+              0.2563687083238335
+            ],
+            "currency": "BRL",
+            "currency_assumed": true,
+            "currency_note": "The dataset does not state a currency. Brazilian city names and price magnitudes suggest Brazilian real (BRL); treat amounts as BRL (assumed).",
+            "date_note": "Price is date-invariant in this dataset: the 490 (route, cabin, agency) cells cover 2019-09-26 to 2023-07-24 with zero within-cell price variation. A 'date' field is accepted but not used by the model."
+          },
+          "gender": {
+            "model_key": "full",
+            "model_version": "1.0.0",
+            "type": "TF-IDF character n-grams on first name + one-hot company + scaled age → logistic regression (C=4, class_weight=balanced)",
+            "classes": [
+              "female",
+              "male",
+              "none"
+            ],
+            "metrics": {
+              "holdout": {
+                "model": "full",
+                "label": "First name + company + age (selected)",
+                "accuracy": 0.5597,
+                "macro_f1": 0.5485,
+                "weighted_f1": 0.55,
+                "log_loss": 0.895
+              },
+              "cv": {
+                "accuracy_mean": 0.5351,
+                "accuracy_sd": 0.0308,
+                "macro_f1_mean": 0.5239,
+                "macro_f1_sd": 0.0312
+              },
+              "binary": {
+                "n_users": 900,
+                "n_test": 180,
+                "accuracy": 0.8667,
+                "macro_f1": 0.8667,
+                "cv_accuracy_mean": 0.8889,
+                "cv_accuracy_sd": 0.0258,
+                "majority_baseline": 0.5
+              },
+              "majority_baseline": 0.3358,
+              "n_train": 1072,
+              "n_test": 268
+            },
+            "caveat": "Name-based gender inference is a statistical proxy for the recorded label, not a statement about gender identity. 'none' means undisclosed/not stated. Do not use this output for consequential decisions about people."
+          },
+          "hotel_recommender": {
+            "model_key": "hybrid",
+            "model_version": "1.0.0",
+            "type": "weighted blend of user-history prior, popularity prior and company prior with company-eligibility mask",
+            "hotels": [
+              "Hotel A",
+              "Hotel AF",
+              "Hotel AU",
+              "Hotel BD",
+              "Hotel BP",
+              "Hotel BW",
+              "Hotel CB",
+              "Hotel K",
+              "Hotel Z"
+            ],
+            "weights": {
+              "history": 0.5,
+              "popularity": 0.3,
+              "company": 0.2,
+              "month": 0.0,
+              "use_company_mask": true
+            },
+            "metrics": {
+              "selected_weights": {
+                "history": 0.5,
+                "popularity": 0.3,
+                "company": 0.2,
+                "month": 0.0,
+                "use_company_mask": true
+              },
+              "test": {
+                "Hit@1": 0.126,
+                "Hit@3": 0.3985,
+                "MRR@3": 0.238,
+                "NDCG@3": 0.2789,
+                "Coverage@3": 1.0
+              },
+              "popularity_test": {
+                "Hit@1": 0.126,
+                "Hit@3": 0.3519,
+                "MRR@3": 0.2211,
+                "NDCG@3": 0.2545,
+                "Coverage@3": 0.3333
+              },
+              "validation_best": {
+                "wh": 0.5,
+                "wp": 0.3,
+                "wc": 0.2,
+                "wm": 0.0,
+                "use_company_mask": true,
+                "Hit@1": 0.1172,
+                "Hit@3": 0.3688,
+                "MRR@3": 0.2215,
+                "NDCG@3": 0.2591,
+                "Coverage@3": 1.0
+              },
+              "permutation": {
+                "Hit@1": {
+                  "observed": 0.126,
+                  "null_mean": 0.1226,
+                  "null_sd": 0.0077,
+                  "p_value": 0.37
+                },
+                "Hit@3": {
+                  "observed": 0.3985,
+                  "null_mean": 0.3756,
+                  "null_sd": 0.0119,
+                  "p_value": 0.03
+                },
+                "MRR@3": {
+                  "observed": 0.238,
+                  "null_mean": 0.2281,
+                  "null_sd": 0.0085,
+                  "p_value": 0.09
+                },
+                "NDCG@3": {
+                  "observed": 0.2789,
+                  "null_mean": 0.2657,
+                  "null_sd": 0.0092,
+                  "p_value": 0.05
+                }
+              },
+              "mcnemar": {
+                "hybrid_only_hits": 287,
+                "popularity_only_hits": 226,
+                "p_value": 0.008
+              },
+              "split_sizes": {
+                "train_all": 39242,
+                "train_val": 37954,
+                "valid_users": 1288,
+                "test_users": 1310,
+                "users_with_history": 1288
+              }
+            },
+            "caveat": "Hotel choices in this dataset are close to uniform and user histories are short; recommendations are a popularity + history + company-eligibility prior, not a strong personalisation claim."
+          }
+        },
+        "data": {
+          "files": {
+            "users.csv": {
+              "rows_bytes": 51723,
+              "sha256": "D551FA03528B1C79E090AB6C3C4FA17EEED8D7E78DCFDF1A0CF65ECB51A68A56"
+            },
+            "flights.csv": {
+              "rows_bytes": 24570411,
+              "sha256": "D223EF92841D871B26A6A148AAF755075A9BAFC0856EFE4F2051604768ECF64B"
+            },
+            "hotels.csv": {
+              "rows_bytes": 2505538,
+              "sha256": "18B21C8E9CA406C6332B15446B2E6F1C10928DF142FC70B3F3FD72ABD35337D0"
+            }
+          },
+          "rows": {
+            "users": 1340,
+            "flights": 271888,
+            "hotels": 40552
+          },
+          "date_ranges": {
+            "flights": [
+              "2019-09-26",
+              "2023-07-24"
+            ],
+            "hotels": [
+              "2019-09-26",
+              "2023-07-13"
+            ]
+          },
+          "price_cells": 490,
+          "price_cells_with_variation": 0,
+          "currency_note": "The dataset does not state a currency. Brazilian city names and price magnitudes suggest Brazilian real (BRL); treat amounts as BRL (assumed)."
+        },
+        "monitoring": {
+          "prediction_log_file": "predictions.jsonl",
+          "prediction_logging": true
+        },
+        "links": {
+          "github": "https://github.com/miteshchvm/voyage-analytics-mlops",
+          "readme": "README.md",
+          "workflow": "docs/MLOPS_WORKFLOW.md"
+        },
+        "meta": {
+          "request_id": "5cfd35984780",
+          "service": "voyage-analytics-api",
+          "service_version": "1.0.0",
+          "api_version": "v1",
+          "timestamp": "2026-12-22T15:57:59Z",
+          "latency_ms": 7.22
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/predict/flight-price",
+      "request": {
+        "from": "Aracaju (SE)",
+        "to": "Brasilia (DF)",
+        "flightType": "economic",
+        "agency": "CloudFy"
+      },
+      "status": 200,
+      "response": {
+        "prediction": {
+          "price": 472.72,
+          "currency": "BRL",
+          "currency_assumed": true,
+          "price_source": "price_table",
+          "known_cell": true,
+          "known_route": true,
+          "route": "Aracaju (SE) -> Brasilia (DF)",
+          "from": "Aracaju (SE)",
+          "to": "Brasilia (DF)",
+          "flightType": "economic",
+          "agency": "CloudFy",
+          "distance": 425.98,
+          "time": 1.11,
+          "distance_unit": "km",
+          "time_unit": "hours",
+          "interval": null,
+          "model_key": "ridge_full",
+          "model_version": "1.0.0"
+        },
+        "meta": {
+          "request_id": "a197a99cef0a",
+          "service": "voyage-analytics-api",
+          "service_version": "1.0.0",
+          "api_version": "v1",
+          "timestamp": "2026-12-22T15:57:59Z",
+          "latency_ms": 0.09
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/predict/flight-price",
+      "request": {
+        "from": "Aracaju (SE)",
+        "to": "Brasilia (DF)",
+        "flightType": "economic",
+        "agency": "FlyingDrops"
+      },
+      "status": 200,
+      "response": {
+        "prediction": {
+          "price": 526.49,
+          "currency": "BRL",
+          "currency_assumed": true,
+          "price_source": "model_fallback",
+          "known_cell": false,
+          "known_route": true,
+          "route": "Aracaju (SE) -> Brasilia (DF)",
+          "from": "Aracaju (SE)",
+          "to": "Brasilia (DF)",
+          "flightType": "economic",
+          "agency": "FlyingDrops",
+          "distance": 425.98,
+          "time": 1.11,
+          "distance_unit": "km",
+          "time_unit": "hours",
+          "interval": {
+            "low": 407.43,
+            "high": 668.98,
+            "level": 0.9,
+            "method": "empirical cold-route out-of-fold log-residual quantiles"
+          },
+          "model_key": "ridge_full",
+          "model_version": "1.0.0"
+        },
+        "meta": {
+          "request_id": "29d85d3181e4",
+          "service": "voyage-analytics-api",
+          "service_version": "1.0.0",
+          "api_version": "v1",
+          "timestamp": "2026-12-22T15:57:59Z",
+          "latency_ms": 177.69
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/predict/flight-price",
+      "request": {
+        "from": "Rio de Janeiro (RJ)",
+        "to": "Salvador (BH)",
+        "flightType": "economic",
+        "agency": "CloudFy",
+        "distance": 620.0,
+        "time": 1.61
+      },
+      "status": 200,
+      "response": {
+        "prediction": {
+          "price": 763.3,
+          "currency": "BRL",
+          "currency_assumed": true,
+          "price_source": "model_fallback",
+          "known_cell": false,
+          "known_route": false,
+          "route": "Rio de Janeiro (RJ) -> Salvador (BH)",
+          "from": "Rio de Janeiro (RJ)",
+          "to": "Salvador (BH)",
+          "flightType": "economic",
+          "agency": "CloudFy",
+          "distance": 620.0,
+          "time": 1.61,
+          "distance_unit": "km",
+          "time_unit": "hours",
+          "interval": {
+            "low": 590.69,
+            "high": 969.89,
+            "level": 0.9,
+            "method": "empirical cold-route out-of-fold log-residual quantiles"
+          },
+          "model_key": "ridge_full",
+          "model_version": "1.0.0"
+        },
+        "meta": {
+          "request_id": "6a2ba6dc2647",
+          "service": "voyage-analytics-api",
+          "service_version": "1.0.0",
+          "api_version": "v1",
+          "timestamp": "2026-12-22T15:57:59Z",
+          "latency_ms": 2.9
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/predict/flight-price/batch",
+      "request": {
+        "items": [
+          {
+            "from": "Aracaju (SE)",
+            "to": "Brasilia (DF)",
+            "flightType": "economic",
+            "agency": "CloudFy"
+          },
+          {
+            "from": "Aracaju (SE)",
+            "to": "Brasilia (DF)",
+            "flightType": "economic",
+            "agency": "FlyingDrops"
+          },
+          {
+            "from": "Rio de Janeiro (RJ)",
+            "to": "Salvador (BH)",
+            "flightType": "economic",
+            "agency": "CloudFy",
+            "distance": 620.0,
+            "time": 1.61
+          }
+        ]
+      },
+      "status": 200,
+      "response": {
+        "count": 3,
+        "predictions": [
+          {
+            "price": 472.72,
+            "currency": "BRL",
+            "currency_assumed": true,
+            "price_source": "price_table",
+            "known_cell": true,
+            "known_route": true,
+            "route": "Aracaju (SE) -> Brasilia (DF)",
+            "from": "Aracaju (SE)",
+            "to": "Brasilia (DF)",
+            "flightType": "economic",
+            "agency": "CloudFy",
+            "distance": 425.98,
+            "time": 1.11,
+            "distance_unit": "km",
+            "time_unit": "hours",
+            "interval": null,
+            "model_key": "ridge_full",
+            "model_version": "1.0.0"
+          },
+          {
+            "price": 526.49,
+            "currency": "BRL",
+            "currency_assumed": true,
+            "price_source": "model_fallback",
+            "known_cell": false,
+            "known_route": true,
+            "route": "Aracaju (SE) -> Brasilia (DF)",
+            "from": "Aracaju (SE)",
+            "to": "Brasilia (DF)",
+            "flightType": "economic",
+            "agency": "FlyingDrops",
+            "distance": 425.98,
+            "time": 1.11,
+            "distance_unit": "km",
+            "time_unit": "hours",
+            "interval": {
+              "low": 407.43,
+              "high": 668.98,
+              "level": 0.9,
+              "method": "empirical cold-route out-of-fold log-residual quantiles"
+            },
+            "model_key": "ridge_full",
+            "model_version": "1.0.0"
+          },
+          {
+            "price": 763.3,
+            "currency": "BRL",
+            "currency_assumed": true,
+            "price_source": "model_fallback",
+            "known_cell": false,
+            "known_route": false,
+            "route": "Rio de Janeiro (RJ) -> Salvador (BH)",
+            "from": "Rio de Janeiro (RJ)",
+            "to": "Salvador (BH)",
+            "flightType": "economic",
+            "agency": "CloudFy",
+            "distance": 620.0,
+            "time": 1.61,
+            "distance_unit": "km",
+            "time_unit": "hours",
+            "interval": {
+              "low": 590.69,
+              "high": 969.89,
+              "level": 0.9,
+              "method": "empirical cold-route out-of-fold log-residual quantiles"
+            },
+            "model_key": "ridge_full",
+            "model_version": "1.0.0"
+          }
+        ],
+        "summary": {
+          "price_table_hits": 1,
+          "model_fallbacks": 2,
+          "min_price": 472.72,
+          "max_price": 763.3
+        },
+        "meta": {
+          "request_id": "6a6f0efd4e41",
+          "service": "voyage-analytics-api",
+          "service_version": "1.0.0",
+          "api_version": "v1",
+          "timestamp": "2026-12-22T15:57:59Z",
+          "latency_ms": 6.16
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/predict/gender",
+      "request": {
+        "name": "Wilma Mcinnis",
+        "company": "4You",
+        "age": 48
+      },
+      "status": 200,
+      "response": {
+        "prediction": {
+          "label": "female",
+          "interpretation": "female",
+          "confidence": 0.7859,
+          "confidence_band": "high",
+          "probabilities": {
+            "female": 0.7859,
+            "male": 0.0994,
+            "none": 0.1147
+          },
+          "runner_up": "none",
+          "first_name_used": "wilma",
+          "model_version": "1.0.0",
+          "caveat": "Name-based gender inference is a statistical proxy for the recorded label, not a statement about gender identity. 'none' means undisclosed/not stated. Do not use this output for consequential decisions about people."
+        },
+        "meta": {
+          "request_id": "0080ee9224b2",
+          "service": "voyage-analytics-api",
+          "service_version": "1.0.0",
+          "api_version": "v1",
+          "timestamp": "2026-12-22T15:57:59Z",
+          "latency_ms": 7.22
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/recommend/hotels",
+      "request": {
+        "userCode": 0,
+        "topK": 5
+      },
+      "status": 200,
+      "response": {
+        "prediction": {
+          "userCode": 0,
+          "company": "4You",
+          "topK": 5,
+          "place_filter": null,
+          "recommendations": [
+            {
+              "rank": 1,
+              "hotel": "Hotel K",
+              "place": "Salvador (BH)",
+              "price_per_night": 263.41,
+              "currency": "BRL",
+              "currency_assumed": true,
+              "score": 0.186,
+              "reason": "You have stayed at Hotel K 7 times; popular with 4You travellers (13% of their stays)",
+              "components": {
+                "user_stays": 7,
+                "popularity_share": 0.1256,
+                "company_share": 0.1271
+              }
+            },
+            {
+              "rank": 2,
+              "hotel": "Hotel BD",
+              "place": "Natal (RN)",
+              "price_per_night": 242.88,
+              "currency": "BRL",
+              "currency_assumed": true,
+              "score": 0.1332,
+              "reason": "You have stayed at Hotel BD 4 times; popular with 4You travellers (12% of their stays)",
+              "components": {
+                "user_stays": 4,
+                "popularity_share": 0.1191,
+                "company_share": 0.1243
+              }
+            },
+            {
+              "rank": 3,
+              "hotel": "Hotel AF",
+              "place": "Sao Paulo (SP)",
+              "price_per_night": 139.1,
+              "currency": "BRL",
+              "currency_assumed": true,
+              "score": 0.1332,
+              "reason": "You have stayed at Hotel AF 4 times; popular with 4You travellers (12% of their stays)",
+              "components": {
+                "user_stays": 4,
+                "popularity_share": 0.1191,
+                "company_share": 0.1242
+              }
+            },
+            {
+              "rank": 4,
+              "hotel": "Hotel A",
+              "place": "Florianopolis (SC)",
+              "price_per_night": 313.02,
+              "currency": "BRL",
+              "currency_assumed": true,
+              "score": 0.1039,
+              "reason": "You have stayed at Hotel A 3 times; popular with 4You travellers (13% of their stays)",
+              "components": {
+                "user_stays": 3,
+                "popularity_share": 0.0821,
+                "company_share": 0.1256
+              }
+            },
+            {
+              "rank": 5,
+              "hotel": "Hotel Z",
+              "place": "Aracaju (SE)",
+              "price_per_night": 208.04,
+              "currency": "BRL",
+              "currency_assumed": true,
+              "score": 0.1031,
+              "reason": "You have stayed at Hotel Z 3 times",
+              "components": {
+                "user_stays": 3,
+                "popularity_share": 0.1037,
+                "company_share": 0.0841
+              }
+            }
+          ],
+          "user_history": [
+            {
+              "hotel": "Hotel K",
+              "stays": 7.0
+            },
+            {
+              "hotel": "Hotel BD",
+              "stays": 4.0
+            },
+            {
+              "hotel": "Hotel AF",
+              "stays": 4.0
+            },
+            {
+              "hotel": "Hotel A",
+              "stays": 3.0
+            },
+            {
+              "hotel": "Hotel Z",
+              "stays": 3.0
+            },
+            {
+              "hotel": "Hotel BW",
+              "stays": 2.0
+            },
+            {
+              "hotel": "Hotel AU",
+              "stays": 2.0
+            },
+            {
+              "hotel": "Hotel BP",
+              "stays": 1.0
+            },
+            {
+              "hotel": "Hotel CB",
+              "stays": 1.0
+            }
+          ],
+          "weights": {
+            "history": 0.5,
+            "popularity": 0.3,
+            "company": 0.2,
+            "month": 0.0,
+            "use_company_mask": true
+          },
+          "model_version": "1.0.0",
+          "caveat": "Hotel choices in this dataset are close to uniform and user histories are short; recommendations are a popularity + history + company-eligibility prior, not a strong personalisation claim."
+        },
+        "meta": {
+          "request_id": "4ecf7ac98b6f",
+          "service": "voyage-analytics-api",
+          "service_version": "1.0.0",
+          "api_version": "v1",
+          "timestamp": "2026-12-22T15:57:59Z",
+          "latency_ms": 15.49
+        }
+      }
+    }
+  ],
+  "error_cases": [
+    {
+      "method": "POST",
+      "path": "/api/v1/predict/flight-price",
+      "request": {
+        "from": "Rio de Janeiro (RJ)",
+        "to": "Salvador (BH)",
+        "flightType": "economic",
+        "agency": "CloudFy"
+      },
+      "status": 422,
+      "response": {
+        "error": {
+          "code": "unknown_route",
+          "message": "No route data for 'Rio de Janeiro (RJ) -> Salvador (BH)'. Supply positive 'distance' and 'time' to price an unseen route (cold-route fallback)."
+        },
+        "meta": {
+          "request_id": "7c5ff6de452c",
+          "service": "voyage-analytics-api",
+          "service_version": "1.0.0",
+          "api_version": "v1",
+          "timestamp": "2026-12-22T15:58:06Z",
+          "latency_ms": 0.11
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/predict/flight-price",
+      "request": {
+        "from": "Aracaju (SE)",
+        "to": "Brasilia (DF)",
+        "flightType": "business",
+        "agency": "CloudFy"
+      },
+      "status": 422,
+      "response": {
+        "error": {
+          "code": "unsupported_value",
+          "message": "Unsupported flightType 'business'. Supported values: economic, firstClass, premium."
+        },
+        "meta": {
+          "request_id": "66ab06b23b84",
+          "service": "voyage-analytics-api",
+          "service_version": "1.0.0",
+          "api_version": "v1",
+          "timestamp": "2026-12-22T15:58:06Z",
+          "latency_ms": 0.09
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/recommend/hotels",
+      "request": {
+        "userCode": 999999
+      },
+      "status": 404,
+      "response": {
+        "error": {
+          "code": "unknown_user",
+          "message": "Unknown userCode 999999. Known users are 0..1339."
+        },
+        "meta": {
+          "request_id": "c6e077246c91",
+          "service": "voyage-analytics-api",
+          "service_version": "1.0.0",
+          "api_version": "v1",
+          "timestamp": "2026-12-22T15:58:06Z",
+          "latency_ms": 0.14
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/does-not-exist",
+      "request": null,
+      "status": 404,
+      "response": {
+        "error": {
+          "code": "not_found",
+          "message": "Endpoint not found. See GET / for available routes."
+        },
+        "meta": {
+          "service": "voyage-analytics-api"
+        }
+      }
+    }
+  ],
+  "note": "Latency includes HTTP + JSON + WSGI overhead on localhost; it is a smoke benchmark, not a load test."
+}

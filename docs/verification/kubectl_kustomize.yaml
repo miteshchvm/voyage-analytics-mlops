@@ -1,0 +1,335 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  labels:
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/name: voyage-analytics
+    app.kubernetes.io/part-of: voyage-analytics-mlops
+    pod-security.kubernetes.io/enforce: restricted
+  name: voyage-analytics
+---
+apiVersion: v1
+data:
+  MODEL_VERSION: 1.0.0
+  PYTHONUNBUFFERED: "1"
+  VOYAGE_API_HOST: 0.0.0.0
+  VOYAGE_API_PORT: "8000"
+  VOYAGE_LOG_PREDICTIONS: "1"
+  VOYAGE_MODEL_DIR: /app/models
+  VOYAGE_PREDICTION_LOG: /app/logs/predictions.jsonl
+kind: ConfigMap
+metadata:
+  labels:
+    app.kubernetes.io/component: config
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/name: voyage-analytics
+    app.kubernetes.io/part-of: voyage-analytics-mlops
+  name: voyage-analytics-config
+  namespace: voyage-analytics
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    description: ClusterIP service for the Voyage Analytics API (port 80 -> container
+      8000)
+  labels:
+    app.kubernetes.io/component: api
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/name: voyage-analytics-api
+    app.kubernetes.io/part-of: voyage-analytics-mlops
+  name: voyage-analytics-api
+  namespace: voyage-analytics
+spec:
+  ports:
+  - name: http
+    port: 80
+    protocol: TCP
+    targetPort: http
+  selector:
+    app.kubernetes.io/name: voyage-analytics-api
+  sessionAffinity: None
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/component: app
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/name: voyage-analytics-app
+    app.kubernetes.io/part-of: voyage-analytics-mlops
+  name: voyage-analytics-app
+  namespace: voyage-analytics
+spec:
+  ports:
+  - name: http
+    port: 8501
+    protocol: TCP
+    targetPort: http
+  selector:
+    app.kubernetes.io/name: voyage-analytics-app
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    description: Voyage Analytics flight-price / gender / hotel recommendation REST
+      API
+  labels:
+    app.kubernetes.io/component: api
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/name: voyage-analytics-api
+    app.kubernetes.io/part-of: voyage-analytics-mlops
+    app.kubernetes.io/version: 1.0.0
+  name: voyage-analytics-api
+  namespace: voyage-analytics
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: voyage-analytics-api
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: api
+        app.kubernetes.io/name: voyage-analytics-api
+        app.kubernetes.io/part-of: voyage-analytics-mlops
+        app.kubernetes.io/version: 1.0.0
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - envFrom:
+        - configMapRef:
+            name: voyage-analytics-config
+        image: voyage-analytics-api:1.0.0
+        imagePullPolicy: IfNotPresent
+        lifecycle:
+          preStop:
+            exec:
+              command:
+              - sh
+              - -c
+              - sleep 5
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 20
+          periodSeconds: 20
+          timeoutSeconds: 3
+        name: api
+        ports:
+        - containerPort: 8000
+          name: http
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 3
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 256Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          privileged: false
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+        startupProbe:
+          failureThreshold: 12
+          httpGet:
+            path: /health
+            port: http
+          periodSeconds: 5
+          timeoutSeconds: 3
+        volumeMounts:
+        - mountPath: /app/logs
+          name: logs
+        - mountPath: /tmp
+          name: tmp
+      securityContext:
+        fsGroup: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 30
+      topologySpreadConstraints:
+      - labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: voyage-analytics-api
+        maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+      volumes:
+      - emptyDir: {}
+        name: logs
+      - emptyDir: {}
+        name: tmp
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/component: app
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/name: voyage-analytics-app
+    app.kubernetes.io/part-of: voyage-analytics-mlops
+    app.kubernetes.io/version: 1.0.0
+  name: voyage-analytics-app
+  namespace: voyage-analytics
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: voyage-analytics-app
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: app
+        app.kubernetes.io/name: voyage-analytics-app
+        app.kubernetes.io/part-of: voyage-analytics-mlops
+        app.kubernetes.io/version: 1.0.0
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - env:
+        - name: HOME
+          value: /tmp
+        - name: STREAMLIT_SERVER_HEADLESS
+          value: "true"
+        - name: STREAMLIT_BROWSER_GATHER_USAGE_STATS
+          value: "false"
+        - name: STREAMLIT_SERVER_ENABLE_XSRF_PROTECTION
+          value: "true"
+        image: voyage-analytics-app:1.0.0
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /_stcore/health
+            port: http
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          timeoutSeconds: 3
+        name: streamlit
+        ports:
+        - containerPort: 8501
+          name: http
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /_stcore/health
+            port: http
+          initialDelaySeconds: 8
+          periodSeconds: 15
+          timeoutSeconds: 3
+        resources:
+          limits:
+            cpu: 750m
+            memory: 1Gi
+          requests:
+            cpu: 150m
+            memory: 384Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          privileged: false
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+        startupProbe:
+          failureThreshold: 18
+          httpGet:
+            path: /_stcore/health
+            port: http
+          periodSeconds: 5
+          timeoutSeconds: 3
+        volumeMounts:
+        - mountPath: /app/logs
+          name: logs
+        - mountPath: /tmp
+          name: tmp
+      securityContext:
+        fsGroup: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+      - emptyDir: {}
+        name: logs
+      - emptyDir: {}
+        name: tmp
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  labels:
+    app.kubernetes.io/component: api
+    app.kubernetes.io/managed-by: kustomize
+    app.kubernetes.io/name: voyage-analytics-api
+    app.kubernetes.io/part-of: voyage-analytics-mlops
+  name: voyage-analytics-api
+  namespace: voyage-analytics
+spec:
+  behavior:
+    scaleDown:
+      policies:
+      - periodSeconds: 60
+        type: Percent
+        value: 50
+      selectPolicy: Max
+      stabilizationWindowSeconds: 300
+    scaleUp:
+      policies:
+      - periodSeconds: 60
+        type: Percent
+        value: 100
+      - periodSeconds: 60
+        type: Pods
+        value: 2
+      selectPolicy: Max
+      stabilizationWindowSeconds: 60
+  maxReplicas: 6
+  metrics:
+  - resource:
+      name: cpu
+      target:
+        averageUtilization: 70
+        type: Utilization
+    type: Resource
+  minReplicas: 2
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: voyage-analytics-api

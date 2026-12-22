@@ -1,0 +1,302 @@
+{
+  "flight_price": {
+    "known_cell": {
+      "price": 472.72,
+      "currency": "BRL",
+      "currency_assumed": true,
+      "price_source": "price_table",
+      "known_cell": true,
+      "known_route": true,
+      "route": "Aracaju (SE) -> Brasilia (DF)",
+      "from": "Aracaju (SE)",
+      "to": "Brasilia (DF)",
+      "flightType": "economic",
+      "agency": "CloudFy",
+      "distance": 425.98,
+      "time": 1.11,
+      "distance_unit": "km",
+      "time_unit": "hours",
+      "interval": null,
+      "model_key": "ridge_full",
+      "model_version": "1.0.0"
+    },
+    "unseen_cell_known_route": {
+      "price": 526.49,
+      "currency": "BRL",
+      "currency_assumed": true,
+      "price_source": "model_fallback",
+      "known_cell": false,
+      "known_route": true,
+      "route": "Aracaju (SE) -> Brasilia (DF)",
+      "from": "Aracaju (SE)",
+      "to": "Brasilia (DF)",
+      "flightType": "economic",
+      "agency": "FlyingDrops",
+      "distance": 425.98,
+      "time": 1.11,
+      "distance_unit": "km",
+      "time_unit": "hours",
+      "interval": {
+        "low": 407.43,
+        "high": 668.98,
+        "level": 0.9,
+        "method": "empirical cold-route out-of-fold log-residual quantiles"
+      },
+      "model_key": "ridge_full",
+      "model_version": "1.0.0"
+    },
+    "unseen_route_fallback": {
+      "price": 763.3,
+      "currency": "BRL",
+      "currency_assumed": true,
+      "price_source": "model_fallback",
+      "known_cell": false,
+      "known_route": false,
+      "route": "Rio de Janeiro (RJ) -> Salvador (BH)",
+      "from": "Rio de Janeiro (RJ)",
+      "to": "Salvador (BH)",
+      "flightType": "economic",
+      "agency": "CloudFy",
+      "distance": 620.0,
+      "time": 1.61,
+      "distance_unit": "km",
+      "time_unit": "hours",
+      "interval": {
+        "low": 590.69,
+        "high": 969.89,
+        "level": 0.9,
+        "method": "empirical cold-route out-of-fold log-residual quantiles"
+      },
+      "model_key": "ridge_full",
+      "model_version": "1.0.0"
+    },
+    "known_cell_request": {
+      "from": "Aracaju (SE)",
+      "to": "Brasilia (DF)",
+      "flightType": "economic",
+      "agency": "CloudFy"
+    },
+    "unseen_cell_request": {
+      "from": "Aracaju (SE)",
+      "to": "Brasilia (DF)",
+      "flightType": "economic",
+      "agency": "FlyingDrops"
+    },
+    "unseen_route_request": {
+      "from": "Rio de Janeiro (RJ)",
+      "to": "Salvador (BH)",
+      "flightType": "economic",
+      "agency": "CloudFy",
+      "distance": 620.0,
+      "time": 1.61
+    }
+  },
+  "gender": {
+    "female_example": {
+      "label": "female",
+      "interpretation": "female",
+      "confidence": 0.7859,
+      "confidence_band": "high",
+      "probabilities": {
+        "female": 0.7859,
+        "male": 0.0994,
+        "none": 0.1147
+      },
+      "runner_up": "none",
+      "first_name_used": "wilma",
+      "model_version": "1.0.0",
+      "caveat": "Name-based gender inference is a statistical proxy for the recorded label, not a statement about gender identity. 'none' means undisclosed/not stated. Do not use this output for consequential decisions about people."
+    },
+    "male_example": {
+      "label": "male",
+      "interpretation": "male",
+      "confidence": 0.6558,
+      "confidence_band": "medium",
+      "probabilities": {
+        "female": 0.066,
+        "male": 0.6558,
+        "none": 0.2781
+      },
+      "runner_up": "none",
+      "first_name_used": "roy",
+      "model_version": "1.0.0",
+      "caveat": "Name-based gender inference is a statistical proxy for the recorded label, not a statement about gender identity. 'none' means undisclosed/not stated. Do not use this output for consequential decisions about people."
+    },
+    "undisclosed_example": {
+      "label": "male",
+      "interpretation": "male",
+      "confidence": 0.6149,
+      "confidence_band": "medium",
+      "probabilities": {
+        "female": 0.0579,
+        "male": 0.6149,
+        "none": 0.3271
+      },
+      "runner_up": "none",
+      "first_name_used": "alex",
+      "model_version": "1.0.0",
+      "caveat": "Name-based gender inference is a statistical proxy for the recorded label, not a statement about gender identity. 'none' means undisclosed/not stated. Do not use this output for consequential decisions about people."
+    },
+    "requests": [
+      {
+        "name": "Wilma Mcinnis",
+        "company": "4You",
+        "age": 48
+      },
+      {
+        "name": "Roy Braun",
+        "company": "4You",
+        "age": 21
+      },
+      {
+        "name": "Alex Morgan",
+        "company": "Acme Factory",
+        "age": 35
+      }
+    ]
+  },
+  "hotel_recommendation": {
+    "example_user": 0,
+    "top_k": 5,
+    "response": {
+      "userCode": 0,
+      "company": "4You",
+      "topK": 5,
+      "place_filter": null,
+      "recommendations": [
+        {
+          "rank": 1,
+          "hotel": "Hotel K",
+          "place": "Salvador (BH)",
+          "price_per_night": 263.41,
+          "currency": "BRL",
+          "currency_assumed": true,
+          "score": 0.186,
+          "reason": "You have stayed at Hotel K 7 times; popular with 4You travellers (13% of their stays)",
+          "components": {
+            "user_stays": 7,
+            "popularity_share": 0.1256,
+            "company_share": 0.1271
+          }
+        },
+        {
+          "rank": 2,
+          "hotel": "Hotel BD",
+          "place": "Natal (RN)",
+          "price_per_night": 242.88,
+          "currency": "BRL",
+          "currency_assumed": true,
+          "score": 0.1332,
+          "reason": "You have stayed at Hotel BD 4 times; popular with 4You travellers (12% of their stays)",
+          "components": {
+            "user_stays": 4,
+            "popularity_share": 0.1191,
+            "company_share": 0.1243
+          }
+        },
+        {
+          "rank": 3,
+          "hotel": "Hotel AF",
+          "place": "Sao Paulo (SP)",
+          "price_per_night": 139.1,
+          "currency": "BRL",
+          "currency_assumed": true,
+          "score": 0.1332,
+          "reason": "You have stayed at Hotel AF 4 times; popular with 4You travellers (12% of their stays)",
+          "components": {
+            "user_stays": 4,
+            "popularity_share": 0.1191,
+            "company_share": 0.1242
+          }
+        },
+        {
+          "rank": 4,
+          "hotel": "Hotel A",
+          "place": "Florianopolis (SC)",
+          "price_per_night": 313.02,
+          "currency": "BRL",
+          "currency_assumed": true,
+          "score": 0.1039,
+          "reason": "You have stayed at Hotel A 3 times; popular with 4You travellers (13% of their stays)",
+          "components": {
+            "user_stays": 3,
+            "popularity_share": 0.0821,
+            "company_share": 0.1256
+          }
+        },
+        {
+          "rank": 5,
+          "hotel": "Hotel Z",
+          "place": "Aracaju (SE)",
+          "price_per_night": 208.04,
+          "currency": "BRL",
+          "currency_assumed": true,
+          "score": 0.1031,
+          "reason": "You have stayed at Hotel Z 3 times",
+          "components": {
+            "user_stays": 3,
+            "popularity_share": 0.1037,
+            "company_share": 0.0841
+          }
+        }
+      ],
+      "user_history": [
+        {
+          "hotel": "Hotel K",
+          "stays": 7.0
+        },
+        {
+          "hotel": "Hotel BD",
+          "stays": 4.0
+        },
+        {
+          "hotel": "Hotel AF",
+          "stays": 4.0
+        },
+        {
+          "hotel": "Hotel A",
+          "stays": 3.0
+        },
+        {
+          "hotel": "Hotel Z",
+          "stays": 3.0
+        },
+        {
+          "hotel": "Hotel BW",
+          "stays": 2.0
+        },
+        {
+          "hotel": "Hotel AU",
+          "stays": 2.0
+        },
+        {
+          "hotel": "Hotel BP",
+          "stays": 1.0
+        },
+        {
+          "hotel": "Hotel CB",
+          "stays": 1.0
+        }
+      ],
+      "weights": {
+        "history": 0.5,
+        "popularity": 0.3,
+        "company": 0.2,
+        "month": 0.0,
+        "use_company_mask": true
+      },
+      "model_version": "1.0.0",
+      "caveat": "Hotel choices in this dataset are close to uniform and user histories are short; recommendations are a popularity + history + company-eligibility prior, not a strong personalisation claim."
+    }
+  },
+  "missing_routes": [
+    [
+      "Rio de Janeiro (RJ)",
+      "Salvador (BH)"
+    ],
+    [
+      "Salvador (BH)",
+      "Rio de Janeiro (RJ)"
+    ]
+  ]
+}

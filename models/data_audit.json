@@ -1,0 +1,153 @@
+{
+  "files": {
+    "users.csv": {
+      "rows_bytes": 51723,
+      "sha256": "D551FA03528B1C79E090AB6C3C4FA17EEED8D7E78DCFDF1A0CF65ECB51A68A56"
+    },
+    "flights.csv": {
+      "rows_bytes": 24570411,
+      "sha256": "D223EF92841D871B26A6A148AAF755075A9BAFC0856EFE4F2051604768ECF64B"
+    },
+    "hotels.csv": {
+      "rows_bytes": 2505538,
+      "sha256": "18B21C8E9CA406C6332B15446B2E6F1C10928DF142FC70B3F3FD72ABD35337D0"
+    }
+  },
+  "users": {
+    "rows": 1340,
+    "columns": [
+      "code",
+      "company",
+      "name",
+      "gender",
+      "age"
+    ],
+    "missing": 0,
+    "duplicate_rows": 0,
+    "unique_codes": 1340,
+    "companies": 5,
+    "gender_counts": {
+      "male": 452,
+      "female": 448,
+      "none": 440
+    },
+    "age_min": 21,
+    "age_max": 65,
+    "age_mean": 42.74,
+    "age_median": 42.0,
+    "first_names_unique": 616
+  },
+  "flights": {
+    "rows": 271888,
+    "columns": [
+      "travelCode",
+      "userCode",
+      "from",
+      "to",
+      "flightType",
+      "price",
+      "time",
+      "distance",
+      "agency",
+      "date"
+    ],
+    "missing": 0,
+    "duplicate_rows": 0,
+    "date_min": "2019-09-26",
+    "date_max": "2023-07-24",
+    "unique_dates": 999,
+    "travel_codes": 135944,
+    "legs_per_travel_code": {
+      "2": 135944
+    },
+    "unique_users": 1335,
+    "origins": 9,
+    "destinations": 9,
+    "routes": 70,
+    "flight_types": {
+      "firstClass": 116418,
+      "premium": 78004,
+      "economic": 77466
+    },
+    "agencies": {
+      "Rainbow": 116752,
+      "CloudFy": 116378,
+      "FlyingDrops": 38758
+    },
+    "price_min": 301.51,
+    "price_max": 1754.17,
+    "price_mean": 957.38,
+    "price_median": 904.0,
+    "price_std": 362.31,
+    "time_min": 0.44,
+    "time_max": 2.44,
+    "distance_min": 168.22,
+    "distance_max": 937.77,
+    "distance_time_corr": 0.99999,
+    "price_table_cells": 490,
+    "unique_prices": 490,
+    "cells_with_price_variation": 0,
+    "legs_per_cell_min": 108,
+    "legs_per_cell_median": 497.0,
+    "legs_per_cell_max": 1261
+  },
+  "hotels": {
+    "rows": 40552,
+    "columns": [
+      "travelCode",
+      "userCode",
+      "name",
+      "place",
+      "days",
+      "price",
+      "total",
+      "date"
+    ],
+    "missing": 0,
+    "duplicate_rows": 0,
+    "date_min": "2019-09-26",
+    "date_max": "2023-07-13",
+    "unique_users": 1310,
+    "unique_travel_codes": 40552,
+    "hotels": 9,
+    "places": 9,
+    "days_min": 1,
+    "days_max": 4,
+    "days_mean": 2.5,
+    "price_min": 60.39,
+    "price_max": 313.02,
+    "total_min": 60.39,
+    "total_max": 1252.08,
+    "max_total_minus_days_x_price": 5.684341886080802e-14,
+    "bookings_per_user_mean": 30.96,
+    "bookings_per_user_min": 1,
+    "bookings_per_user_max": 76,
+    "hotels_per_place_max": 1,
+    "price_unique_per_hotel_max": 1
+  },
+  "linkage": {
+    "hotel_travelcodes_in_flights_pct": 100.0,
+    "hotel_users_in_users_pct": 100.0,
+    "flight_users_in_users_pct": 100.0,
+    "users_with_flights": 1335,
+    "users_with_hotels": 1310,
+    "users_with_both": 1310,
+    "hotel_place_is_trip_city_pct": 100.0,
+    "hotel_place_is_non_home_destination_pct": 95.51
+  },
+  "contract_checks": {
+    "users_rows_expected": true,
+    "flights_rows_expected": true,
+    "hotels_rows_expected": true,
+    "no_missing_values": true,
+    "no_duplicate_rows": true,
+    "travel_code_linkage_complete": "True",
+    "user_linkage_complete": "True",
+    "price_constant_within_cells": true,
+    "price_cells_expected": true,
+    "hotel_total_equals_days_x_price": true,
+    "one_hotel_per_place": true
+  },
+  "contract_passed": true,
+  "validated_at": "2026-12-22T22:00:55Z"
+}

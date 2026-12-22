@@ -1,0 +1,11 @@
+method,split,Hit@1,Hit@3,MRR@3,NDCG@3,Coverage@3
+Popularity,validation,0.118,0.3408,0.212,0.2449,0.3333
+Company prior,validation,0.1281,0.3696,0.2281,0.2642,0.8889
+User history,validation,0.1118,0.3657,0.2184,0.256,1.0
+Item-item CF,validation,0.1025,0.3253,0.1942,0.2276,0.8889
+Hybrid (selected),validation,0.1172,0.3688,0.2215,0.2591,1.0
+Popularity,test,0.126,0.3519,0.2211,0.2545,0.3333
+Company prior,test,0.1267,0.3389,0.2151,0.2467,0.8889
+User history,test,0.1275,0.3878,0.2344,0.2734,1.0
+Item-item CF,test,0.1092,0.3412,0.2079,0.242,0.8889
+Hybrid (selected),test,0.126,0.3985,0.238,0.2789,1.0

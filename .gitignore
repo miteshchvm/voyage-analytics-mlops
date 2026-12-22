@@ -1,0 +1,56 @@
+# ---- local environments -----------------------------------------------------
+.venv/
+.venv-*/
+venv/
+env/
+.env
+.env.*
+
+# ---- Python / tooling caches ------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+build/
+dist/
+
+# ---- raw data (not redistributed, see data/DATA_SOURCE.md) ------------------
+data/*.csv
+data/*.zip
+models/gender_holdout_predictions.csv
+models/recommender_test_predictions.csv
+mlflow/artifacts/**/gender_holdout_predictions.csv
+mlflow/artifacts/**/recommender_test_predictions.csv
+
+# ---- runtime logs and scratch ----------------------------------------------
+logs/
+tmp*/
+*.log
+reports/junit/
+nohup.out
+
+# ---- MLflow runtime (SQLite WAL/journal files; db + artifacts are kept as evidence) ----
+mlflow/*.db-journal
+mlflow/*.db-wal
+mlflow/*.db-shm
+mlflow/artifacts/**/__pycache__/
+
+# ---- OS / editor ------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+
+# ---- secrets -----------------------------------------------------------------
+*.pem
+*.key
+kubeconfig*
+
+pytest-of-*/
+.jupyter/

@@ -1,0 +1,5 @@
+model,label,accuracy,macro_f1,weighted_f1,log_loss
+majority,Baseline: majority class,0.3358,0.1676,0.1688,23.9394
+demographics,Baseline: age + company,0.3806,0.3459,0.3453,1.0986
+name_only,First name only (char TF-IDF + LR),0.5299,0.5176,0.5192,0.8976
+full,First name + company + age (selected),0.5597,0.5485,0.55,0.895

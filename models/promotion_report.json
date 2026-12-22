@@ -1,0 +1,44 @@
+{
+  "stage": "evaluate_and_promote",
+  "decision": "promote",
+  "failed_checks": [],
+  "checks": {
+    "artifacts_present": true,
+    "flight_cold_route_rmse": true,
+    "flight_cold_route_r2": true,
+    "flight_cold_cell_r2": true,
+    "flight_warm_cells_exact": true,
+    "gender_holdout_accuracy": true,
+    "gender_macro_f1": true,
+    "recommender_beats_popularity_hit3": true
+  },
+  "artifact_checks": {
+    "flight_price_model.joblib": true,
+    "flight_price_table.csv": true,
+    "flight_route_table.csv": true,
+    "gender_model.joblib": true,
+    "hotel_recommender.joblib": true,
+    "model_metadata.json": true,
+    "prediction_examples.json": true
+  },
+  "observed": {
+    "flight_cold_route_rmse_mean": 123.485,
+    "flight_cold_route_r2_mean": 0.869,
+    "flight_cold_cell_r2": 0.9846,
+    "flight_warm_exact_pct": 100.0,
+    "gender_holdout_accuracy": 0.5597,
+    "gender_holdout_macro_f1": 0.5485,
+    "recommender_test_hit3": 0.3985,
+    "recommender_popularity_hit3": 0.3519
+  },
+  "thresholds": {
+    "flight_cold_route_rmse_max": 150.0,
+    "flight_cold_route_r2_min": 0.8,
+    "flight_cold_cell_r2_min": 0.95,
+    "flight_warm_exact_pct_min": 100.0,
+    "gender_holdout_accuracy_min": 0.5,
+    "gender_holdout_macro_f1_min": 0.5,
+    "recommender_hit3_min_popularity_delta": 0.0
+  },
+  "evaluated_at": "2026-12-22T22:00:55Z"
+}

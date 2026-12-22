@@ -1,0 +1,4 @@
+class,precision,recall,f1,support
+female,0.6548,0.6111,0.6322,90
+male,0.5982,0.7444,0.6634,90
+none,0.3889,0.3182,0.35,88

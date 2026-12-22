@@ -1,0 +1,77 @@
+# Voyage Analytics - local serving stack.
+#
+# From the repository root:
+#   docker compose -f mlops/docker-compose.yml up --build -d
+#   curl http://127.0.0.1:8000/health
+#   open http://127.0.0.1:8501
+#
+# Notes
+# - Build context is the repository root so both images can copy src/, api/,
+#   streamlit_app/ and models/.
+# - The MLflow UI is not part of this stack (it is a dev-time tool). To inspect
+#   the recorded runs locally:
+#     mlflow server --backend-store-uri sqlite:///mlflow/mlflow.db \
+#                   --artifacts-destination mlflow/artifacts --port 5000
+#   then open http://127.0.0.1:5000.
+# - Prediction logs are written to ./logs/predictions.jsonl on the host.
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: mlops/Dockerfile
+      target: api
+    image: voyage-analytics-api:1.0.0
+    container_name: voyage-api
+    ports:
+      - "8000:8000"
+    environment:
+      VOYAGE_LOG_PREDICTIONS: "1"
+      VOYAGE_PREDICTION_LOG: /app/logs/predictions.jsonl
+      VOYAGE_MODEL_DIR: /app/models
+    volumes:
+      - ../logs:/app/logs
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import json,sys,urllib.request; sys.exit(0 if json.load(urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4))['status']=='ok' else 1)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+
+  streamlit:
+    build:
+      context: ..
+      dockerfile: mlops/Dockerfile
+      target: streamlit
+    image: voyage-analytics-app:1.0.0
+    container_name: voyage-streamlit
+    ports:
+      - "8501:8501"
+    environment:
+      STREAMLIT_SERVER_HEADLESS: "true"
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+    volumes:
+      - ../logs:/app/logs
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=4).status==200 else 1)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped

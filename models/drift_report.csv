@@ -1,0 +1,10 @@
+table,feature,psi,verdict
+flights,distance,0.001,stable
+flights,time,0.001,stable
+flights,price,0.0005,stable
+flights,flightType,0.0002,stable
+flights,agency,0.0002,stable
+hotels,days,0.0014,stable
+hotels,price,0.0025,stable
+hotels,hotel,0.0026,stable
+flights,month,0.2399,moderate shift

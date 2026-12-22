@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: voyage-analytics-config
+  namespace: voyage-analytics
+  labels:
+    app.kubernetes.io/name: voyage-analytics
+    app.kubernetes.io/component: config
+data:
+  VOYAGE_MODEL_DIR: "/app/models"
+  VOYAGE_PREDICTION_LOG: "/app/logs/predictions.jsonl"
+  VOYAGE_LOG_PREDICTIONS: "1"
+  VOYAGE_API_HOST: "0.0.0.0"
+  VOYAGE_API_PORT: "8000"
+  PYTHONUNBUFFERED: "1"
+  MODEL_VERSION: "1.0.0"

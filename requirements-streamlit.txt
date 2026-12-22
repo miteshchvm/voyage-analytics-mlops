@@ -1,0 +1,9 @@
+# Runtime for the Streamlit app container (mlops/Dockerfile target "streamlit")
+streamlit==1.68.0
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.10.0
+scipy==1.18.1
+joblib==1.6.0
+# pandas 3 stores strings with pyarrow, so the pickled models cannot be loaded without it
+pyarrow==26.0.1

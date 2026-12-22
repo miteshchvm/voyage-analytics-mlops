@@ -1,0 +1,28 @@
+# Keep the Docker build context small and free of secrets / dev artefacts.
+.git
+.gitignore
+.venv
+.venv-*
+.jupyter
+**/__pycache__
+**/*.pyc
+**/*.pyo
+.pytest_cache
+.ipynb_checkpoints
+.env
+*.pem
+
+# not needed by serving images
+notebooks/
+reports/
+slides/
+docs/
+mlflow/
+logs/
+scripts/
+tests/
+mlops/k8s/
+mlops/airflow/
+mlops/jenkins/
+tmp*/
+data/

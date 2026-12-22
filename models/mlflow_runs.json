@@ -1,0 +1,105 @@
+{
+  "enabled": true,
+  "tracking_uri": "http://127.0.0.1:5000",
+  "experiment": "voyage-analytics-mlops",
+  "experiment_id": "1",
+  "runs": [
+    {
+      "name": "flight-price-hgb_full",
+      "run_id": "935b838db3b94652bd592aaf20450537",
+      "experiment_id": "1",
+      "artifact_uri": "mlflow-artifacts:/1/935b838db3b94652bd592aaf20450537/artifacts",
+      "tracking_uri": "http://127.0.0.1:5000",
+      "logged_at": "2026-12-21T12:50:32Z",
+      "model": null,
+      "registered": null
+    },
+    {
+      "name": "flight-price-rf_full",
+      "run_id": "bf3715f612a04fef89eecee41b3628ea",
+      "experiment_id": "1",
+      "artifact_uri": "mlflow-artifacts:/1/bf3715f612a04fef89eecee41b3628ea/artifacts",
+      "tracking_uri": "http://127.0.0.1:5000",
+      "logged_at": "2026-12-21T12:50:32Z",
+      "model": null,
+      "registered": null
+    },
+    {
+      "name": "flight-price-gbr_full",
+      "run_id": "76fc4b3ec22641f0816beaf49c4f489b",
+      "experiment_id": "1",
+      "artifact_uri": "mlflow-artifacts:/1/76fc4b3ec22641f0816beaf49c4f489b/artifacts",
+      "tracking_uri": "http://127.0.0.1:5000",
+      "logged_at": "2026-12-21T12:50:32Z",
+      "model": null,
+      "registered": null
+    },
+    {
+      "name": "flight-price-ridge",
+      "run_id": "c68504587be74d3eb480ac60b6ab78cf",
+      "experiment_id": "1",
+      "artifact_uri": "mlflow-artifacts:/1/c68504587be74d3eb480ac60b6ab78cf/artifacts",
+      "tracking_uri": "http://127.0.0.1:5000",
+      "logged_at": "2026-12-21T12:52:39Z",
+      "model": {
+        "logged": true,
+        "artifact": "model",
+        "registered_as": "voyage-flight-price-fallback"
+      },
+      "registered": {
+        "name": "voyage-flight-price-fallback",
+        "version": "1",
+        "status": "READY",
+        "run_id": "c68504587be74d3eb480ac60b6ab78cf",
+        "source": "models:/m-8615e2266ca1473da7a5fcd3e817a011"
+      }
+    },
+    {
+      "name": "gender-classifier",
+      "run_id": "572d5e2bf45e421dae6a19abc046b8c4",
+      "experiment_id": "1",
+      "artifact_uri": "mlflow-artifacts:/1/572d5e2bf45e421dae6a19abc046b8c4/artifacts",
+      "tracking_uri": "http://127.0.0.1:5000",
+      "logged_at": "2026-12-21T12:52:42Z",
+      "model": {
+        "logged": true,
+        "artifact": "model",
+        "registered_as": "voyage-gender-classifier"
+      },
+      "registered": {
+        "name": "voyage-gender-classifier",
+        "version": "1",
+        "status": "READY",
+        "run_id": "572d5e2bf45e421dae6a19abc046b8c4",
+        "source": "models:/m-750c226834664ff8ac723703a1ada118"
+      }
+    },
+    {
+      "name": "hotel-recommender",
+      "run_id": "dc5fb5595233460193e88893d28a8975",
+      "experiment_id": "1",
+      "artifact_uri": "mlflow-artifacts:/1/dc5fb5595233460193e88893d28a8975/artifacts",
+      "tracking_uri": "http://127.0.0.1:5000",
+      "logged_at": "2026-12-21T12:52:42Z",
+      "model": null,
+      "registered": null
+    }
+  ],
+  "registered_models": [
+    {
+      "name": "voyage-flight-price-fallback",
+      "version": "1",
+      "status": "READY",
+      "run_id": "c68504587be74d3eb480ac60b6ab78cf",
+      "created": "2026-12-21T12:52:39Z"
+    },
+    {
+      "name": "voyage-gender-classifier",
+      "version": "1",
+      "status": "READY",
+      "run_id": "572d5e2bf45e421dae6a19abc046b8c4",
+      "created": "2026-12-21T12:52:42Z"
+    }
+  ],
+  "ui_url": "http://127.0.0.1:5000/#/experiments/1"
+}

@@ -1,0 +1,234 @@
+// Voyage Analytics: Integrating MLOps in Travel - Jenkins CI/CD pipeline
+//
+// Stages: checkout -> install -> validate (static + data) -> train/track -> test
+//         -> build images -> push (main) -> deploy to Kubernetes (main, DEPLOY=true)
+//         -> smoke test -> archive.
+//
+// Required Jenkins configuration (not committed):
+//   - Credentials: 'voyage-registry' (username/password for the container registry),
+//                  'voyage-kubeconfig' (secret file kubeconfig for the target cluster).
+//   - Agent: Linux with bash, Python 3.13, Docker, kubectl and kustomize available
+//            (mlops/jenkins/Dockerfile builds a local controller with these tools).
+//   - Plugins: git, workflow-aggregator, credentials-binding, timestamper, junit, ws-cleanup.
+//   - Parameter REGISTRY is only needed when PUSH_IMAGE is true; leave it empty for local images.
+//   - Optional MLflow server reachable at MLFLOW_TRACKING_URI (tracking is skipped
+//     gracefully by the training script when the server is unreachable).
+//
+// This pipeline has NOT been executed in a live Jenkins instance. It was checked statically,
+// and its Python stages use commands that also run locally. The three CSV files must be in
+// data/ before the data stages (see data/DATA_SOURCE.md). Steps: docs/MLOPS_WORKFLOW.md, section 7.
+
+pipeline {
+    agent any
+
+    options {
+        timeout(time: 45, unit: 'MINUTES')
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '20'))
+        timestamps()
+    }
+
+    parameters {
+        booleanParam(name: 'DEPLOY', defaultValue: false, description: 'Deploy to Kubernetes after tests pass (main branch only).')
+        booleanParam(name: 'PUSH_IMAGE', defaultValue: false, description: 'Push container images to the registry (main branch only).')
+        string(name: 'REGISTRY', defaultValue: '', description: 'Registry host and namespace, for example ghcr.io/owner. Needed only with PUSH_IMAGE.')
+        string(name: 'MLFLOW_TRACKING_URI', defaultValue: 'http://mlflow:5000', description: 'MLflow tracking server URI; leave empty to skip tracking.')
+        string(name: 'PERMUTATIONS', defaultValue: '100', description: 'Permutation shuffles for the recommender significance test.')
+    }
+
+    environment {
+        PYTHON_BIN        = 'python3.13'
+        IMAGE_API         = 'voyage-analytics-api'
+        IMAGE_APP         = 'voyage-analytics-app'
+        IMAGE_TAG         = "${BUILD_NUMBER}"
+        REGISTRY          = "${params.REGISTRY}"
+        REGISTRY_CREDS    = 'voyage-registry'
+        KUBECONFIG_CREDS  = 'voyage-kubeconfig'
+        K8S_NAMESPACE     = 'voyage-analytics'
+        PYTHONPATH        = 'src'
+        VOYAGE_MLFLOW_TRACKING_URI = "${params.MLFLOW_TRACKING_URI}"
+        VOYAGE_PERMUTATIONS = "${params.PERMUTATIONS}"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+                sh 'python3.13 --version && git rev-parse --short HEAD'
+            }
+        }
+
+        stage('Install dependencies') {
+            steps {
+                sh '''#!/usr/bin/env bash
+                    set -euo pipefail
+                    ${PYTHON_BIN} -m venv .venv-ci
+                    .venv-ci/bin/python -m pip install --upgrade pip
+                    .venv-ci/bin/pip install -r requirements.txt
+                '''
+            }
+        }
+
+        stage('Static validation') {
+            steps {
+                sh '''#!/usr/bin/env bash
+                    set -euo pipefail
+                    .venv-ci/bin/python -m compileall -q src api scripts mlops/dags tests
+                    .venv-ci/bin/python scripts/validate_mlops_artifacts.py
+                '''
+            }
+        }
+
+        stage('Validate data contracts') {
+            steps {
+                sh '''#!/usr/bin/env bash
+                    set -euo pipefail
+                    .venv-ci/bin/python -c "
+from voyage import pipeline_tasks
+r = pipeline_tasks.validate_data()
+assert r['passed'], r
+print('data contracts passed:', r['rows'], 'price cells:', r['price_cells'])
+"
+                '''
+            }
+        }
+
+        stage('Train, track & evaluate') {
+            steps {
+                sh '''#!/usr/bin/env bash
+                    set -euo pipefail
+                    .venv-ci/bin/python scripts/train_all.py
+                    .venv-ci/bin/python scripts/run_pipeline.py --skip-train --no-mlflow
+                '''
+            }
+        }
+
+        stage('Tests') {
+            steps {
+                sh '''#!/usr/bin/env bash
+                    set -euo pipefail
+                    mkdir -p reports/junit
+                    .venv-ci/bin/python -m pytest -q tests --junitxml=reports/junit/pytest.xml
+                '''
+            }
+            post {
+                always {
+                    junit testResults: 'reports/junit/*.xml', allowEmptyResults: true
+                }
+            }
+        }
+
+        stage('Build images') {
+            steps {
+                sh '''#!/usr/bin/env bash
+                    set -euo pipefail
+                    docker build -f mlops/Dockerfile --target api -t ${IMAGE_API}:${IMAGE_TAG} -t ${IMAGE_API}:latest .
+                    docker build -f mlops/Dockerfile --target streamlit -t ${IMAGE_APP}:${IMAGE_TAG} -t ${IMAGE_APP}:latest .
+                '''
+            }
+        }
+
+        stage('Push images') {
+            when {
+                allOf {
+                    anyOf {
+                        branch 'main'  // multibranch job
+                        expression { return env.GIT_BRANCH in ['main', 'origin/main'] }  // plain pipeline job
+                    }
+                    expression { return params.PUSH_IMAGE }
+                }
+            }
+            steps {
+                withCredentials([usernamePassword(credentialsId: env.REGISTRY_CREDS, usernameVariable: 'REGISTRY_USER', passwordVariable: 'REGISTRY_PASS')]) {
+                    sh '''#!/usr/bin/env bash
+                        set -euo pipefail
+                        : "${REGISTRY:?Set the REGISTRY parameter before pushing}"
+                        echo "$REGISTRY_PASS" | docker login "$REGISTRY" -u "$REGISTRY_USER" --password-stdin
+                        docker tag ${IMAGE_API}:${IMAGE_TAG} ${REGISTRY}/${IMAGE_API}:${IMAGE_TAG}
+                        docker tag ${IMAGE_APP}:${IMAGE_TAG} ${REGISTRY}/${IMAGE_APP}:${IMAGE_TAG}
+                        docker push ${REGISTRY}/${IMAGE_API}:${IMAGE_TAG}
+                        docker push ${REGISTRY}/${IMAGE_APP}:${IMAGE_TAG}
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            when {
+                allOf {
+                    anyOf {
+                        branch 'main'  // multibranch job
+                        expression { return env.GIT_BRANCH in ['main', 'origin/main'] }  // plain pipeline job
+                    }
+                    expression { return params.DEPLOY }
+                }
+            }
+            steps {
+                withCredentials([file(credentialsId: env.KUBECONFIG_CREDS, variable: 'KUBECONFIG')]) {
+                    sh '''#!/usr/bin/env bash
+                        set -euo pipefail
+                        # Always point the manifests at this build. Pushed images get the registry
+                        # prefix; otherwise the cluster must share the Docker image store.
+                        PREFIX=""
+                        if [ "${PUSH_IMAGE}" = "true" ]; then PREFIX="${REGISTRY}/"; fi
+                        (cd mlops/k8s && kustomize edit set image \
+                          "${IMAGE_API}=${PREFIX}${IMAGE_API}:${IMAGE_TAG}" \
+                          "${IMAGE_APP}=${PREFIX}${IMAGE_APP}:${IMAGE_TAG}")
+                        kubectl apply -k mlops/k8s
+                        kubectl -n ${K8S_NAMESPACE} rollout status deployment/voyage-analytics-api --timeout=180s
+                        kubectl -n ${K8S_NAMESPACE} rollout status deployment/voyage-analytics-app --timeout=180s
+                    '''
+                }
+            }
+        }
+
+        stage('Smoke test') {
+            when {
+                allOf {
+                    anyOf {
+                        branch 'main'  // multibranch job
+                        expression { return env.GIT_BRANCH in ['main', 'origin/main'] }  // plain pipeline job
+                    }
+                    expression { return params.DEPLOY }
+                }
+            }
+            steps {
+                withCredentials([file(credentialsId: env.KUBECONFIG_CREDS, variable: 'KUBECONFIG')]) {
+                    sh '''#!/usr/bin/env bash
+                        set -euo pipefail
+                        kubectl -n ${K8S_NAMESPACE} port-forward svc/voyage-analytics-api 18080:80 >/tmp/pf.log 2>&1 &
+                        PF_PID=$!
+                        trap "kill $PF_PID || true" EXIT
+                        for i in $(seq 1 30); do
+                          if curl -fsS http://127.0.0.1:18080/health >/tmp/health.json 2>/dev/null; then break; fi
+                          sleep 2
+                        done
+                        cat /tmp/health.json
+                        curl -fsS -X POST http://127.0.0.1:18080/api/v1/predict/flight-price \
+                          -H 'Content-Type: application/json' \
+                          -d '{"from":"Aracaju (SE)","to":"Brasilia (DF)","flightType":"economic","agency":"CloudFy"}'
+                    '''
+                }
+            }
+        }
+
+        stage('Archive artefacts') {
+            steps {
+                archiveArtifacts artifacts: 'reports/Voyage_Analytics_MLOps_Report.pdf, reports/figures/*, models/*.json, models/*.csv, models/*.joblib, models/promotion_report.json, mlflow/mlflow.db, docs/verification/**', allowEmptyArchive: true, fingerprint: true
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "Voyage Analytics pipeline ${BUILD_NUMBER} succeeded: tests and the promotion gate passed."
+        }
+        failure {
+            echo "Voyage Analytics pipeline ${BUILD_NUMBER} FAILED - inspect console, models/promotion_report.json and test reports."
+        }
+        always {
+            sh 'docker image prune -f --filter "label=voyage-analytics" || true'
+            cleanWs()
+        }
+    }
+}

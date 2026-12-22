@@ -1,0 +1,32 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Deploy / dry-run from the repository root:
+#   kubectl apply -k mlops/k8s
+#   kubectl -n voyage-analytics rollout status deployment/voyage-analytics-api
+#   kubectl -n voyage-analytics port-forward svc/voyage-analytics-api 8080:80
+#
+# Override images for a registry without editing manifests:
+#   cd mlops/k8s && kustomize edit set image voyage-analytics-api=ghcr.io/<owner>/voyage-analytics-api:1.0.0
+
+namespace: voyage-analytics
+
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - deployment.yaml
+  - service.yaml
+  - hpa.yaml
+  - streamlit.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: voyage-analytics-mlops
+      app.kubernetes.io/managed-by: kustomize
+    includeSelectors: false
+
+images:
+  - name: voyage-analytics-api
+    newTag: "1.0.0"
+  - name: voyage-analytics-app
+    newTag: "1.0.0"
